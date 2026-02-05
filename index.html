@@ -335,40 +335,36 @@
         <!-- 页面标题 -->
         <h1>我的待办清单</h1>
         
+        <!-- 统计信息区域 -->
+        <div class="stats">
+            <div class="total-tasks">任务总数: <span id="total-count">0</span></div>
+            <div class="completed-tasks">已完成: <span id="completed-count">0</span></div>
+        </div>
+        
         <!-- 输入区域 -->
         <div class="input-section">
             <input type="text" class="task-input" placeholder="输入新任务...">
-            <button class="add-button">添加</button>
+            <button class="add-button">
+                <span>+</span>
+                <span>添加</span>
+            </button>
         </div>
         
         <!-- 任务列表区域 -->
         <div class="task-list">
-            <!-- 任务项 1 -->
-            <div class="task-item">
-                <div class="task-content">完成项目报告</div>
-                <div class="task-buttons">
-                    <button class="complete-button">完成</button>
-                    <button class="delete-button">删除</button>
-                </div>
+            <!-- 空状态提示 -->
+            <div class="empty-state" id="empty-state">
+                <div class="empty-state-icon">📋</div>
+                <div class="empty-state-text">还没有任务</div>
+                <div class="empty-state-subtext">添加一个任务开始管理你的待办事项</div>
             </div>
             
-            <!-- 任务项 2 -->
-            <div class="task-item">
-                <div class="task-content">买牛奶</div>
-                <div class="task-buttons">
-                    <button class="complete-button">完成</button>
-                    <button class="delete-button">删除</button>
-                </div>
-            </div>
-            
-            <!-- 任务项 3 -->
-            <div class="task-item">
-                <div class="task-content">给妈妈打电话</div>
-                <div class="task-buttons">
-                    <button class="complete-button">完成</button>
-                    <button class="delete-button">删除</button>
-                </div>
-            </div>
+            <!-- 任务项将通过JavaScript动态添加 -->
+        </div>
+        
+        <!-- 操作区域 -->
+        <div class="actions">
+            <button class="clear-button" id="clear-completed">清除已完成</button>
         </div>
     </div>
     
@@ -400,7 +396,6 @@
                 // 遍历所有任务项
                 document.querySelectorAll('.task-item').forEach(function(taskItem) {
                     const taskContent = taskItem.querySelector('.task-content');
-                    const completeButton = taskItem.querySelector('.complete-button');
                     
                     // 创建任务对象
                     const task = {
@@ -414,6 +409,12 @@
                 
                 // 将任务数组转换为JSON字符串并保存到localStorage
                 localStorage.setItem('todoList', JSON.stringify(tasks));
+                
+                // 更新统计信息
+                updateStats();
+                
+                // 检查空状态
+                checkEmptyState();
             }
             
             // 从localStorage加载任务
@@ -434,7 +435,53 @@
                         createTaskElement(task.text, task.completed);
                     });
                 }
+                
+                // 更新统计信息
+                updateStats();
+                
+                // 检查空状态
+                checkEmptyState();
             }
+            
+            // 更新统计信息
+            function updateStats() {
+                const totalTasks = document.querySelectorAll('.task-item').length;
+                const completedTasks = document.querySelectorAll('.task-item').length - 
+                    document.querySelectorAll('.task-content:not([style*="line-through"])').length;
+                
+                // 更新统计数字
+                document.getElementById('total-count').textContent = totalTasks;
+                document.getElementById('completed-count').textContent = completedTasks;
+            }
+            
+            // 检查空状态
+            function checkEmptyState() {
+                const taskItems = document.querySelectorAll('.task-item');
+                const emptyState = document.getElementById('empty-state');
+                
+                if (taskItems.length === 0) {
+                    // 显示空状态
+                    emptyState.style.display = 'block';
+                } else {
+                    // 隐藏空状态
+                    emptyState.style.display = 'none';
+                }
+            }
+            
+            // 清除已完成任务
+            function clearCompletedTasks() {
+                // 获取所有已完成的任务
+                document.querySelectorAll('.task-content[style*="line-through"]').forEach(function(taskContent) {
+                    const taskItem = taskContent.closest('.task-item');
+                    taskItem.remove();
+                });
+                
+                // 保存更新后的任务列表
+                saveTasks();
+            }
+            
+            // 为清除已完成按钮添加点击事件
+            document.getElementById('clear-completed').addEventListener('click', clearCompletedTasks);
             
             // 创建任务元素的函数
             function createTaskElement(text, completed) {
